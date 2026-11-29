@@ -1,0 +1,60 @@
+[build-system]
+requires = ["briefcase"]
+build-backend = "briefcase"
+
+[tool.briefcase]
+project_name = "Expense Manager"
+bundle = "com.example"
+version = "1.0.0"
+url = "https://example.com/expense-manager"
+license.file = "LICENSE"
+author = "Your Name"
+author_email = "you@example.com"
+
+sources = ["src/expense_manager"]
+
+[tool.briefcase.app.expense-manager]
+formal_name = "مدیریت هزینه‌ها"
+description = "اپلیکیشن مدیریت هزینه‌ها با تقویم شمسی"
+icon = "src/expense_manager/resources/expense-manager"
+long_description = """
+اپلیکیشن ساده و کاربردی برای ثبت و مدیریت هزینه‌های روزانه با پشتیبانی کامل از
+تقویم شمسی، مراکز هزینه سفارشی، جستجو، گزارش‌گیری و خروجی CSV.
+"""
+
+requires = [
+    "toga-core",
+    "persiantools",
+]
+
+test_requires = ["pytest"]
+
+[tool.briefcase.app.expense-manager.linux]
+system_requires = [
+    "gir1.2-gtk-3.0",
+    "libcairo2-dev",
+    "libgirepository1.0-dev",
+    "python3-dev",
+    "pkg-config",
+]
+system_runtime_requires = ["gir1.2-gtk-3.0"]
+requires = ["toga-gtk"]
+
+[tool.briefcase.app.expense-manager.windows]
+requires = ["toga-winforms"]
+
+[tool.briefcase.app.expense-manager.macOS]
+requires = ["toga-cocoa"]
+universal_build = true
+
+[tool.briefcase.app.expense-manager.android]
+requires = ["toga-android"]
+base_theme = "Theme.MaterialComponents.DayNight.DarkActionBar"
+permission.INTERNET = false
+
+[tool.briefcase.app.expense-manager.iOS]
+requires = ["toga-iOS"]
+
+[tool.briefcase.app.expense-manager.web]
+requires = ["toga-web"]
+style_framework = "Shoelace v2.3"

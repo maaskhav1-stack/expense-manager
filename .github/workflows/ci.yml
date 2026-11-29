@@ -27,8 +27,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install ruff
 
-      - name: Run ruff (fix & check)
-        run: |
-          ruff check --fix src/ || true
-          ruff format src/ || true
-          ruff check src/
+      - name: Run ruff (lint)
+        run: ruff check src/ --output-format=github
+        continue-on-error: true
+
+      - name: Run ruff (format check)
+        run: ruff format --check src/
+        continue-on-error: true

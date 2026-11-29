@@ -1,0 +1,112 @@
+name: Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: "پلتفرم هدف"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - linux
+          - windows
+          - macos
+
+permissions:
+  contents: read
+
+jobs:
+  build-linux:
+    name: Build Linux
+    if: ${{ github.event.inputs.platform == 'all' || github.event.inputs.platform == 'linux' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libgirepository1.0-dev libcairo2-dev pkg-config \
+            gir1.2-gtk-3.0 xvfb ruby ruby-dev rubygems \
+            build-essential libssl-dev libyaml-dev libreadline-dev \
+            zlib1g-dev libffi-dev
+
+      - name: Install Briefcase
+        run: pip install briefcase
+
+      - name: Build app
+        run: briefcase create linux && briefcase build linux
+
+      - name: Package app
+        run: briefcase package linux --adhoc-sign
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: expense-manager-linux
+          path: dist/*.AppImage
+          if-no-files-found: warn
+
+  build-windows:
+    name: Build Windows
+    if: ${{ github.event.inputs.platform == 'all' || github.event.inputs.platform == 'windows' }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Briefcase
+        run: pip install briefcase
+
+      - name: Build app
+        run: briefcase create windows && briefcase build windows
+
+      - name: Package app
+        run: briefcase package windows --adhoc-sign
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: expense-manager-windows
+          path: dist/*.msi
+          if-no-files-found: warn
+
+  build-macos:
+    name: Build macOS
+    if: ${{ github.event.inputs.platform == 'all' || github.event.inputs.platform == 'macos' }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Briefcase
+        run: pip install briefcase
+
+      - name: Build app
+        run: briefcase create macOS && briefcase build macOS
+
+      - name: Package app (unsigned)
+        run: briefcase package macOS --adhoc-sign
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: expense-manager-macos
+          path: dist/*.dmg
+          if-no-files-found: warn
